@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<title>NEURAL_ARCHITECT_PREMIUM++v8.3 | NEON TETRIS AI v5.0 - 10 STEP FORESIGHT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+:root{--neon-cyan:#00f0ff;--neon-magenta:#ff00e5;--neon-green:#39ff14;--neon-yellow:#ffe600;--neon-orange:#ff6600;--neon-red:#ff003c;--neon-purple:#b026ff;--neon-blue:#0066ff;--bg-dark:#0a0a1a;--bg-card:rgba(15,15,40,0.85);--glass:rgba(255,255,255,0.05);--enemy-color:#ff003c}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg-dark);font-family:'Rajdhani',sans-serif;color:#fff}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+#bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.app{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;max-width:1200px;padding:4px;height:100%;justify-content:center}
+.header{width:100%;display:flex;align-items:center;justify-content:space-between;padding:2px 8px}
+.title{font-family:'Orbitron',monospace;font-size:clamp(10px,2.5vw,22px);font-weight:900;background:linear-gradient(135deg,var(--neon-cyan),var(--neon-magenta));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px;filter:drop-shadow(0 0 15px rgba(0,240,255,0.3))}
+.mode-badge{font-family:'Orbitron',monospace;font-size:clamp(7px,1.3vw,10px);padding:3px 8px;border-radius:14px;font-weight:700;letter-spacing:1px}
+.mode-ai{background:linear-gradient(135deg,rgba(57,255,20,0.2),rgba(0,240,255,0.2));border:1px solid var(--neon-green);color:var(--neon-green);box-shadow:0 0 10px rgba(57,255,20,0.3)}
+.main-area{display:flex;gap:6px;align-items:flex-start;justify-content:center;width:100%;flex:1;min-height:0}
+.side-panel{display:flex;flex-direction:column;gap:3px;min-width:clamp(55px,9vw,100px)}
+.panel-card{background:var(--bg-card);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:5px;backdrop-filter:blur(10px);position:relative;overflow:hidden}
+.panel-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.1),transparent)}
+.panel-label{font-family:'Orbitron',monospace;font-size:clamp(5px,1vw,8px);color:rgba(255,255,255,0.4);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
+.panel-value{font-family:'Orbitron',monospace;font-size:clamp(10px,2vw,18px);font-weight:900;color:var(--neon-cyan);text-shadow:0 0 8px rgba(0,240,255,0.5)}
+.panel-value.green{color:var(--neon-green);text-shadow:0 0 8px rgba(57,255,20,0.5)}
+.panel-value.magenta{color:var(--neon-magenta);text-shadow:0 0 8px rgba(255,0,229,0.5)}
+.panel-value.yellow{color:var(--neon-yellow);text-shadow:0 0 8px rgba(255,230,0,0.5)}
+.panel-value.red{color:var(--enemy-color);text-shadow:0 0 8px rgba(255,0,60,0.5)}
+.preview-list{display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 160px);overflow-y:auto;scrollbar-width:none}
+.preview-list::-webkit-scrollbar{display:none}
+.preview-item{display:flex;align-items:center;gap:3px;padding:2px;border-radius:3px;background:rgba(255,255,255,0.02)}
+.preview-num{font-family:'Orbitron',monospace;font-size:clamp(5px,0.9vw,7px);color:rgba(255,255,255,0.3);width:12px;text-align:right}
+.preview-grid{display:grid;gap:1px}
+.preview-cell{width:clamp(5px,1.1vw,10px);height:clamp(5px,1.1vw,10px);border-radius:1px}
+.board-container{position:relative;border-radius:8px;overflow:hidden;flex-shrink:0}
+.board-container::after{content:'';position:absolute;inset:0;border:2px solid rgba(255,255,255,0.1);border-radius:8px;pointer-events:none;z-index:5}
+.board-container::before{content:'';position:absolute;inset:-2px;border-radius:10px;background:linear-gradient(135deg,var(--neon-cyan),var(--neon-magenta),var(--neon-purple));z-index:-1;opacity:0.5;filter:blur(6px);animation:borderPulse 3s ease-in-out infinite}
+@keyframes borderPulse{0%,100%{opacity:0.3}50%{opacity:0.6}}
+#gameCanvas{display:block;border-radius:6px;background:rgba(5,5,20,0.95)}
+.enemy-panel{width:100%;border:1px solid rgba(255,0,60,0.3);background:rgba(255,0,60,0.05)}
+.enemy-panel::before{background:linear-gradient(90deg,transparent,rgba(255,0,60,0.3),transparent)}
+.enemy-header{display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.enemy-icon{width:clamp(16px,3vw,28px);height:clamp(16px,3vw,28px);border-radius:50%;background:radial-gradient(circle,var(--enemy-color),#330010);border:2px solid var(--enemy-color);box-shadow:0 0 10px rgba(255,0,60,0.5);animation:enemyPulse 2s infinite}
+@keyframes enemyPulse{0%,100%{box-shadow:0 0 10px rgba(255,0,60,0.5)}50%{box-shadow:0 0 20px rgba(255,0,60,0.8)}}
+.enemy-name{font-family:'Orbitron',monospace;font-size:clamp(7px,1.3vw,11px);color:var(--enemy-color);font-weight:700;letter-spacing:1px}
+.enemy-hp-bar{height:clamp(4px,0.8vw,8px);background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;margin:3px 0}
+.enemy-hp-fill{height:100%;background:linear-gradient(90deg,var(--enemy-color),var(--neon-orange));border-radius:4px;transition:width 0.5s;box-shadow:0 0 8px rgba(255,0,60,0.5)}
+.enemy-energy-bar{height:clamp(3px,0.6vw,6px);background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;margin:2px 0}
+.enemy-energy-fill{height:100%;background:linear-gradient(90deg,var(--neon-purple),var(--enemy-color));border-radius:3px;transition:width 0.3s}
+.enemy-status{font-size:clamp(5px,1vw,8px);color:rgba(255,255,255,0.5);margin-top:2px}
+.enemy-ability{display:flex;align-items:center;gap:3px;padding:2px 3px;margin-top:2px;border-radius:3px;background:rgba(255,0,60,0.1);border:1px solid rgba(255,0,60,0.2)}
+.enemy-ability-icon{font-size:clamp(8px,1.5vw,14px)}
+.enemy-ability-text{font-size:clamp(5px,1vw,8px);color:rgba(255,255,255,0.6)}
+.enemy-ability-cooldown{font-size:clamp(5px,1vw,7px);color:var(--enemy-color);margin-left:auto;font-family:'Orbitron'}
+.ai-panel{width:100%}
+.ai-stats{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.ai-stat{display:flex;flex-direction:column;gap:1px}
+.ai-stat-label{font-size:clamp(5px,0.9vw,7px);color:rgba(255,255,255,0.35);letter-spacing:1px;text-transform:uppercase}
+.ai-weights{display:flex;flex-direction:column;gap:2px;margin-top:3px}
+.weight-row{display:flex;align-items:center;gap:3px;font-size:clamp(5px,0.9vw,7px)}
+.weight-name{color:rgba(255,255,255,0.5);width:45px;flex-shrink:0}
+.weight-bar{flex:1;height:2px;background:rgba(255,255,255,0.05);border-radius:1px;overflow:hidden}
+.weight-fill{height:100%;border-radius:1px;transition:width 0.5s}
+.weight-val{width:28px;text-align:right;font-family:'Orbitron',monospace;color:rgba(255,255,255,0.6)}
+.strategy-display{margin-top:3px;padding:3px;border-radius:4px;text-align:center;transition:all .3s}
+.strategy-name{font-family:'Orbitron',monospace;font-size:clamp(6px,1.1vw,10px);font-weight:700;letter-spacing:1px}
+.strategy-desc{font-size:clamp(5px,0.9vw,7px);color:rgba(255,255,255,0.5);margin-top:1px}
+.strat-1{background:rgba(57,255,20,0.1);border:1px solid var(--neon-green)}.strat-1 .strategy-name{color:var(--neon-green)}
+.strat-2{background:rgba(0,240,255,0.1);border:1px solid var(--neon-cyan)}.strat-2 .strategy-name{color:var(--neon-cyan)}
+.strat-3{background:rgba(255,230,0,0.1);border:1px solid var(--neon-yellow)}.strat-3 .strategy-name{color:var(--neon-yellow)}
+.strat-4{background:rgba(255,102,0,0.1);border:1px solid var(--neon-orange)}.strat-4 .strategy-name{color:var(--neon-orange)}
+.strat-5{background:rgba(255,0,60,0.15);border:1px solid var(--neon-red);animation:panicPulse 0.4s infinite}.strat-5 .strategy-name{color:var(--neon-red)}
+@keyframes panicPulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.ai-metrics{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:3px}
+.metric{display:flex;justify-content:space-between;font-size:clamp(5px,0.9vw,7px)}
+.metric-label{color:rgba(255,255,255,0.4)}
+.metric-value{color:rgba(255,255,255,0.7);font-family:'Orbitron',monospace}
+.plan-display{margin-top:3px;max-height:120px;overflow-y:auto;scrollbar-width:none}
+.plan-display::-webkit-scrollbar{display:none}
+.plan-item{display:flex;align-items:center;gap:2px;padding:1px 2px;font-size:clamp(5px,0.9vw,7px);border-bottom:1px solid rgba(255,255,255,0.03)}
+.plan-item.current{background:rgba(0,240,255,0.1);border-radius:2px}
+.plan-num{color:rgba(255,255,255,0.3);width:10px;font-family:'Orbitron'}
+.plan-type{width:10px;height:10px;border-radius:2px}
+.controls{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;width:100%;padding:2px 0}
+.btn{font-family:'Orbitron',monospace;font-size:clamp(6px,1.1vw,9px);padding:4px 8px;border:1px solid rgba(255,255,255,0.15);border-radius:6px;background:var(--glass);color:#fff;cursor:pointer;transition:all .2s;letter-spacing:1px;backdrop-filter:blur(5px)}
+.btn:hover{background:rgba(255,255,255,0.1);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-primary{background:linear-gradient(135deg,rgba(0,240,255,0.2),rgba(255,0,229,0.2));border-color:var(--neon-cyan);box-shadow:0 0 10px rgba(0,240,255,0.2)}
+.btn-danger{border-color:var(--neon-red);color:var(--neon-red)}
+.btn-success{border-color:var(--neon-green);color:var(--neon-green)}
+.speed-control{display:flex;align-items:center;gap:3px;margin-top:3px}
+.speed-label{font-size:clamp(5px,0.9vw,7px);color:rgba(255,255,255,0.5)}
+.speed-bar{flex:1;height:2px;background:rgba(255,255,255,0.1);border-radius:1px;overflow:hidden;cursor:pointer}
+.speed-fill{height:100%;background:var(--neon-cyan);border-radius:1px;transition:width 0.3s}
+.ai-status{position:absolute;top:3px;left:50%;transform:translateX(-50%);font-family:'Orbitron',monospace;font-size:clamp(5px,1vw,8px);color:var(--neon-green);letter-spacing:1px;opacity:0;transition:opacity .2s;z-index:10;text-shadow:0 0 8px rgba(57,255,20,0.5);white-space:nowrap}
+.ai-status.active{opacity:1}
+.ai-status.panic{color:var(--neon-orange);text-shadow:0 0 8px rgba(255,102,0,0.5)}
+.game-over-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:20;border-radius:6px;backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .5s}
+.game-over-overlay.visible{opacity:1;pointer-events:auto}
+.game-over-text{font-family:'Orbitron',monospace;font-size:clamp(14px,3.5vw,24px);font-weight:900;background:linear-gradient(135deg,var(--enemy-color),var(--neon-orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.restart-text{font-family:'Rajdhani',sans-serif;font-size:clamp(9px,1.5vw,12px);color:rgba(255,255,255,0.5)}
+.enemy-warning{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Orbitron',monospace;font-size:clamp(10px,2vw,18px);color:var(--enemy-color);text-shadow:0 0 20px rgba(255,0,60,0.8);z-index:15;opacity:0;pointer-events:none;letter-spacing:3px}
+.enemy-warning.flash{animation:warningFlash 0.8s ease-out}
+@keyframes warningFlash{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}50%{opacity:0.8;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
+.combo-display{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);font-family:'Orbitron',monospace;font-size:clamp(12px,2.5vw,20px);color:var(--neon-yellow);text-shadow:0 0 15px rgba(255,230,0,0.8);z-index:15;opacity:0;pointer-events:none}
+.combo-display.show{animation:comboShow 1s ease-out forwards}
+@keyframes comboShow{0%{opacity:0;transform:translate(-50%,-50%) scale(0.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}40%{transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+.touch-controls{display:none;gap:3px;justify-content:center;align-items:center;padding:3px;width:100%}
+.touch-btn{width:clamp(35px,8vw,50px);height:clamp(35px,8vw,50px);border-radius:50%;border:2px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;font-size:clamp(12px,2.5vw,20px);color:rgba(255,255,255,0.7);cursor:pointer;transition:all .15s;backdrop-filter:blur(5px);-webkit-tap-highlight-color:transparent}
+.touch-btn:active{background:rgba(0,240,255,0.2);border-color:var(--neon-cyan);transform:scale(0.9)}
+.touch-btn.drop-btn{border-color:var(--neon-magenta);color:var(--neon-magenta)}
+.touch-btn.drop-btn:active{background:rgba(255,0,229,0.2)}
+@media(min-width:900px){.app{max-width:1100px;gap:5px}.side-panel{min-width:90px}.panel-card{padding:6px}}
+@media(min-width:600px) and (max-width:899px){.app{max-width:800px}.side-panel{min-width:70px}}
+@media(max-width:599px){.main-area{flex-direction:column;align-items:center;gap:3px}.side-panel{flex-direction:row;flex-wrap:wrap;justify-content:center;min-width:auto;gap:2px}.panel-card{padding:3px 5px}.preview-list{max-height:60px;flex-direction:row;flex-wrap:wrap;gap:2px}.preview-item{flex-direction:column;align-items:center}.touch-controls{display:flex}}
+@media(max-width:380px){.title{font-size:clamp(9px,3.5vw,14px)}.side-panel{gap:2px}.panel-card{padding:2px 3px}}
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+<div class="app">
+<div class="header">
+<div class="title">NEON TETRIS AI v5.0 — 10 STEP FORESIGHT</div>
+<div id="modeBadge" class="mode-badge mode-ai">AI MODE</div>
+</div>
+<div class="main-area">
+<div class="side-panel" id="leftPanel">
+<div class="panel-card">
+<div class="panel-label">SCORE</div>
+<div id="scoreValue" class="panel-value">0</div>
+</div>
+<div class="panel-card">
+<div class="panel-label">LEVEL</div>
+<div id="levelValue" class="panel-value green">1</div>
+</div>
+<div class="panel-card">
+<div class="panel-label">LINES</div>
+<div id="linesValue" class="panel-value magenta">0</div>
+</div>
+<div class="panel-card" style="flex:1;min-height:50px">
+<div class="panel-label">NEXT 10 BLOCKS</div>
+<div id="previewList" class="preview-list"></div>
+</div>
+</div>
+<div class="board-container" id="boardContainer">
+<canvas id="gameCanvas"></canvas>
+<div id="aiStatus" class="ai-status">AI PLANNING 10 STEPS...</div>
+<div id="enemyWarning" class="enemy-warning">⚠ CORRUPTOR ATTACK ⚠</div>
+<div id="comboDisplay" class="combo-display"></div>
+<div id="gameOverOverlay" class="game-over-overlay">
+<div class="game-over-text">GAME OVER</div>
+<div class="restart-text">Перезапуск через <span id="restartCountdown">3</span>с...</div>
+</div>
+</div>
+<div class="side-panel" id="rightPanel">
+<div class="panel-card enemy-panel">
+<div class="enemy-header">
+<div class="enemy-icon"></div>
+<div class="enemy-name">THE CORRUPTOR</div>
+</div>
+<div class="panel-label">HP</div>
+<div class="enemy-hp-bar"><div class="enemy-hp-fill" id="enemyHpFill" style="width:100%;background:linear-gradient(90deg,var(--enemy-color),var(--neon-orange))"></div></div>
+<div class="panel-label">ENERGY</div>
+<div class="enemy-energy-bar"><div class="enemy-energy-fill" id="enemyEnergyFill" style="width:0%"></div></div>
+<div id="enemyStatus" class="enemy-status">Накопление энергии...</div>
+<div id="enemyAbilities"></div>
+</div>
+<div class="panel-card ai-panel">
+<div class="panel-label">NEURAL CORE v5.0</div>
+<div class="ai-stats">
+<div class="ai-stat"><div class="ai-stat-label">Gen</div><div id="genValue" class="panel-value yellow" style="font-size:clamp(9px,1.8vw,14px)">1</div></div>
+<div class="ai-stat"><div class="ai-stat-label">Fitness</div><div id="fitnessValue" class="panel-value green" style="font-size:clamp(9px,1.8vw,14px)">0</div></div>
+<div class="ai-stat"><div class="ai-stat-label">Best</div><div id="bestScoreValue" class="panel-value" style="font-size:clamp(9px,1.8vw,14px)">0</div></div>
+<div class="ai-stat"><div class="ai-stat-label">Games</div><div id="gamesPlayedValue" class="panel-value magenta" style="font-size:clamp(9px,1.8vw,14px)">0</div></div>
+</div>
+<div id="strategyDisplay" class="strategy-display strat-1">
+<div class="strategy-name">СПОКОЙНАЯ</div>
+<div class="strategy-desc">Поле чистое</div>
+</div>
+<div class="ai-weights" id="aiWeights"></div>
+<div class="ai-metrics" id="aiMetrics">
+<div class="metric"><span class="metric-label">Height</span><span class="metric-value" id="mHeight">0</span></div>
+<div class="metric"><span class="metric-label">Holes</span><span class="metric-value" id="mHoles">0</span></div>
+<div class="metric"><span class="metric-label">Bump</span><span class="metric-value" id="mBump">0</span></div>
+<div class="metric"><span class="metric-label">Wells</span><span class="metric-value" id="mWells">0</span></div>
+<div class="metric"><span class="metric-label">Trans</span><span class="metric-value" id="mTrans">0</span></div>
+<div class="metric"><span class="metric-label">MaxH</span><span class="metric-value" id="mMaxH">0</span></div>
+</div>
+<div class="panel-card" style="margin-top:3px;padding:3px">
+<div class="panel-label">10-STEP PLAN</div>
+<div id="planDisplay" class="plan-display"></div>
+</div>
+<div class="speed-control">
+<div class="speed-label">SPEED</div>
+<div class="speed-bar" id="speedBar" onclick="cycleAISpeed()"><div class="speed-fill" id="speedFill" style="width:75%"></div></div>
+<div id="speedText" style="font-size:clamp(5px,0.9vw,7px);color:var(--neon-cyan);font-family:'Orbitron'">TURBO</div>
+</div>
+</div>
+<div class="panel-card">
+<div class="panel-label">STATUS</div>
+<div id="statusValue" style="font-size:clamp(7px,1.2vw,9px);color:rgba(255,255,255,0.6)">AI видит на 10 шагов вперёд</div>
+</div>
+</div>
+</div>
+<div class="controls">
+<button class="btn btn-primary" id="btnMode" onclick="toggleMode()">🤖 AI MODE</button>
+<button class="btn" onclick="togglePause()">⏸ PAUSE</button>
+<button class="btn btn-danger" onclick="resetGame()">↻ RESET</button>
+</div>
+<div class="touch-controls" id="touchControls">
+<div class="touch-btn" ontouchstart="handleTouch('left',event)" onmousedown="handleTouch('left',event)">◀</div>
+<div class="touch-btn" ontouchstart="handleTouch('rotate',event)" onmousedown="handleTouch('rotate',event)">↻</div>
+<div class="touch-btn" ontouchstart="handleTouch('right',event)" onmousedown="handleTouch('right',event)">▶</div>
+<div class="touch-btn" ontouchstart="handleTouch('down',event)" onmousedown="handleTouch('down',event)">▼</div>
+<div class="touch-btn drop-btn" ontouchstart="handleTouch('drop',event)" onmousedown="handleTouch('drop',event)">⏬</div>
+</div>
+</div>
+
+<script>
+const COLS=10,ROWS=20;
+const PIECE_TYPES=['I','O','T','S','Z','J','L'];
+const COLORS={I:'#00f0ff',O:'#ffe600',T:'#b026ff',S:'#39ff14',Z:'#ff003c',J:'#0066ff',L:'#ff6600'};
+const SHAPES={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],O:[[1,1],[1,1]],T:[[0,1,0],[1,1,1],[0,0,0]],S:[[0,1,1],[1,1,0],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]]};
+const ALL_ROTATIONS={};
+for(const type of PIECE_TYPES){const rots=[];let cur=SHAPES[type];for(let i=0;i<4;i++){rots.push(cur);const N=cur.length;const next=[];for(let r=0;r<N;r++){next[r]=[];for(let c=0;c<N;c++)next[r][c]=cur[N-1-c][r];}cur=next;}ALL_ROTATIONS[type]=rots;}
+
+let board=[],currentPiece=null,queue=[],score=0,level=1,lines=0;
+let gameRunning=false,gamePaused=false,gameOver=false;
+let aiMode=true,dropInterval=1000,lastDrop=0,animationId=null;
+let aiBestScore=0,aiGamesPlayed=0,aiGeneration=1,aiBestFitness=0;
+let aiPopulation=[],aiCurrentGen=0;
+let aiWeights={landingHeight:-4.5,rowsEliminated:3.4,colTransitions:-3.2,rowTransitions:-2.8,holes:-7.5,wells:-3.5,maxHeight:-2.0,bumpiness:-1.8,aggregateHeight:-3.5};
+let restartTimer=null,aiActionQueue=[],aiActionTimer=0,aiSpeedMode=2;
+const SPEED_MODES=[{name:'SLOW',interval:80},{name:'FAST',interval:25},{name:'TURBO',interval:3},{name:'INSTANT',interval:0}];
+let currentStrategy=1,aiPlan=[];
+
+let enemy={hp:100,maxHp:100,energy:0,maxEnergy:100,phase:1,attackCooldown:0,lastAttack:0,attackInterval:10000,
+abilities:{trashRows:{name:'Мусорные ряды',icon:'📦',cooldown:0,maxCooldown:12000,enabled:true},glitchBlocks:{name:'Глитч-блоки',icon:'👾',cooldown:0,maxCooldown:15000,enabled:true},rowShuffle:{name:'Перемешивание',icon:'🔀',cooldown:0,maxCooldown:20000,enabled:false},columnLock:{name:'Блокировка',icon:'🔒',cooldown:0,maxCooldown:25000,enabled:false},corruption:{name:'Коррупция',icon:'☠️',cooldown:0,maxCooldown:30000,enabled:false}},
+attacksThisGame:0,totalDamageDealt:0};
+
+const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d');
+const bgCanvas=document.getElementById('bgCanvas'),bgCtx=bgCanvas.getContext('2d');
+let cellSize=0,boardPixelWidth=0,boardPixelHeight=0;
+let glitchBlocks=[];
+let comboCount=0,comboTimer=0;
+let enemyAttackFlash=0;
+
+function resizeCanvas(){
+const container=document.getElementById('boardContainer');
+const isMobile=window.innerWidth<600;
+let maxH,maxW;
+if(isMobile){maxH=window.innerHeight*0.42;maxW=window.innerWidth*0.85;}
+else{maxH=window.innerHeight*0.6;maxW=Math.min(window.innerWidth*0.32,380);}
+cellSize=Math.floor(Math.min(maxW/COLS,maxH/ROWS));
+if(cellSize<8)cellSize=8;
+boardPixelWidth=cellSize*COLS;boardPixelHeight=cellSize*ROWS;
+canvas.width=boardPixelWidth;canvas.height=boardPixelHeight;
+container.style.width=boardPixelWidth+'px';container.style.height=boardPixelHeight+'px';
+bgCanvas.width=window.innerWidth;bgCanvas.height=window.innerHeight;
+}
+window.addEventListener('resize',()=>{resizeCanvas();drawBoard();});
+resizeCanvas();
+
+let particles=[];
+for(let i=0;i<40;i++)particles.push({x:Math.random()*bgCanvas.width,y:Math.random()*bgCanvas.height,vx:(Math.random()-0.5)*0.3,vy:(Math.random()-0.5)*0.3,size:Math.random()*1.5+0.5,alpha:Math.random()*0.2+0.05,color:['#00f0ff','#ff00e5','#39ff14','#b026ff','#ff003c'][Math.floor(Math.random()*5)]});
+function drawBackground(){
+bgCtx.fillStyle='rgba(10,10,26,0.08)';bgCtx.fillRect(0,0,bgCanvas.width,bgCanvas.height);
+for(const p of particles){p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=bgCanvas.width;if(p.x>bgCanvas.width)p.x=0;if(p.y<0)p.y=bgCanvas.height;if(p.y>bgCanvas.height)p.y=0;bgCtx.beginPath();bgCtx.arc(p.x,p.y,p.size,0,Math.PI*2);bgCtx.fillStyle=p.color;bgCtx.globalAlpha=p.alpha;bgCtx.fill();}
+bgCtx.globalAlpha=1;
+for(let i=0;i<particles.length;i++)for(let j=i+1;j<particles.length;j++){const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y,dist=Math.sqrt(dx*dx+dy*dy);if(dist<60){bgCtx.beginPath();bgCtx.moveTo(particles[i].x,particles[i].y);bgCtx.lineTo(particles[j].x,particles[j].y);bgCtx.strokeStyle=particles[i].color;bgCtx.globalAlpha=(1-dist/60)*0.03;bgCtx.stroke();}}
+bgCtx.globalAlpha=1;
+requestAnimationFrame(drawBackground);
+}
+drawBackground();
+
+function createBoard(){board=Array.from({length:ROWS},()=>Array(COLS).fill(null));glitchBlocks=[];}
+function cloneBoard(b){return b.map(r=>[...r]);}
+function collidesOnBoard(b,shape,row,col){
+for(let r=0;r<shape.length;r++)for(let c=0;c<shape[r].length;c++){if(shape[r][c]){const nr=row+r,nc=col+c;if(nc<0||nc>=COLS||nr>=ROWS)return true;if(nr>=0&&b[nr][nc])return true;}}
+return false;
+}
+
+function drawBoard(){
+ctx.fillStyle='rgba(5,5,20,0.98)';ctx.fillRect(0,0,boardPixelWidth,boardPixelHeight);
+ctx.strokeStyle='rgba(255,255,255,0.03)';ctx.lineWidth=0.5;
+for(let r=0;r<=ROWS;r++){ctx.beginPath();ctx.moveTo(0,r*cellSize);ctx.lineTo(boardPixelWidth,r*cellSize);ctx.stroke();}
+for(let c=0;c<=COLS;c++){ctx.beginPath();ctx.moveTo(c*cellSize,0);ctx.lineTo(c*cellSize,boardPixelHeight);ctx.stroke();}
+const zoneH=ROWS/5;
+const zoneColors=['rgba(57,255,20,0.02)','rgba(0,240,255,0.02)','rgba(255,230,0,0.02)','rgba(255,102,0,0.02)','rgba(255,0,60,0.02)'];
+for(let z=0;z<5;z++){ctx.fillStyle=zoneColors[z];ctx.fillRect(0,Math.floor(z*zoneH)*cellSize,boardPixelWidth,Math.ceil(zoneH)*cellSize);}
+const activeZone=currentStrategy-1;
+ctx.strokeStyle='rgba(255,255,255,0.06)';ctx.lineWidth=1;
+ctx.strokeRect(0,Math.floor(activeZone*zoneH)*cellSize,boardPixelWidth,Math.ceil(zoneH)*cellSize);
+for(const gb of glitchBlocks){const px=gb.c*cellSize,py=gb.r*cellSize;ctx.fillStyle=`rgba(255,0,60,${0.3+Math.sin(Date.now()/200)*0.2})`;ctx.fillRect(px+1,py+1,cellSize-2,cellSize-2);ctx.strokeStyle='rgba(255,0,60,0.6)';ctx.lineWidth=1;ctx.strokeRect(px+1,py+1,cellSize-2,cellSize-2);ctx.fillStyle='rgba(255,0,60,0.8)';ctx.font=`${cellSize*0.6}px monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('✕',px+cellSize/2,py+cellSize/2);}
+for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(board[r][c]){const isGlitch=glitchBlocks.some(g=>g.r===r&&g.c===c);if(!isGlitch)drawBlock(c,r,board[r][c]);}}
+if(currentPiece&&!gameOver){
+const shape=ALL_ROTATIONS[currentPiece.type][currentPiece.rot];
+let gy=currentPiece.row;while(!collidesOnBoard(board,shape,gy+1,currentPiece.col))gy++;
+if(gy!==currentPiece.row){for(let r=0;r<shape.length;r++)for(let c=0;c<shape[r].length;c++)if(shape[r][c]){const bx=currentPiece.col+c,by=gy+r;if(by>=0&&by<ROWS&&bx>=0&&bx<COLS){ctx.fillStyle='rgba(255,255,255,0.05)';ctx.fillRect(bx*cellSize+1,by*cellSize+1,cellSize-2,cellSize-2);ctx.strokeStyle='rgba(255,255,255,0.1)';ctx.lineWidth=1;ctx.strokeRect(bx*cellSize+1,by*cellSize+1,cellSize-2,cellSize-2);}}}
+for(let r=0;r<shape.length;r++)for(let c=0;c<shape[r].length;c++)if(shape[r][c]){const bx=currentPiece.col+c,by=currentPiece.row+r;if(by>=0&&by<ROWS&&bx>=0&&bx<COLS)drawBlock(bx,by,COLORS[currentPiece.type]);}
+}
+if(enemyAttackFlash>0){ctx.fillStyle=`rgba(255,0,60,${enemyAttackFlash*0.15})`;ctx.fillRect(0,0,boardPixelWidth,boardPixelHeight);enemyAttackFlash-=0.05;}
+}
+
+function drawBlock(x,y,color){
+const px=x*cellSize,py=y*cellSize,pad=1;
+ctx.fillStyle=color;ctx.fillRect(px+pad,py+pad,cellSize-pad*2,cellSize-pad*2);
+const grad=ctx.createLinearGradient(px,py,px+cellSize,py+cellSize);
+grad.addColorStop(0,'rgba(255,255,255,0.25)');grad.addColorStop(0.5,'rgba(255,255,255,0)');grad.addColorStop(1,'rgba(0,0,0,0.2)');
+ctx.fillStyle=grad;ctx.fillRect(px+pad,py+pad,cellSize-pad*2,cellSize-pad*2);
+ctx.shadowColor=color;ctx.shadowBlur=4;ctx.strokeStyle=color;ctx.lineWidth=1;ctx.strokeRect(px+pad,py+pad,cellSize-pad*2,cellSize-pad*2);ctx.shadowBlur=0;
+}
+
+function getStats(b){
+const h=[];let holes=0,rowTrans=0,colTrans=0,wells=0,maxH=0,aggH=0;
+for(let c=0;c<COLS;c++){let v=0;for(let r=0;r<ROWS;r++)if(b[r][c]){v=ROWS-r;break;}h.push(v);maxH=Math.max(maxH,v);aggH+=v;}
+for(let c=0;c<COLS;c++){let found=false;for(let r=0;r<ROWS;r++){if(b[r][c])found=true;else if(found)holes++;}}
+for(let r=0;r<ROWS;r++){for(let c=0;c<COLS-1;c++)if((b[r][c]!==null)!==(b[r][c+1]!==null))rowTrans++;if(b[r][0]!==null)rowTrans++;if(b[r][COLS-1]!==null)rowTrans++;}
+for(let c=0;c<COLS;c++){for(let r=0;r<ROWS-1;r++)if((b[r][c]!==null)!==(b[r+1][c]!==null))colTrans++;if(b[0][c]!==null)colTrans++;if(b[ROWS-1][c]!==null)colTrans++;}
+for(let c=0;c<COLS;c++){let wd=0;if(c===0&&h[0]>h[1])wd=Math.min(h[0]-h[1],ROWS);else if(c===COLS-1&&h[COLS-1]>h[COLS-2])wd=Math.min(h[COLS-1]-h[COLS-2],ROWS);else if(c>0&&c<COLS-1&&h[c]>h[c-1]&&h[c]>h[c+1])wd=Math.min(h[c]-Math.max(h[c-1],h[c+1]),ROWS);if(wd>0)wells+=wd*(wd+1)/2;}
+const bumpiness=h.reduce((a,v,i)=>i===0?a:a+Math.abs(h[i]-h[i-1]),0);
+return{heights:h,holes,rowTrans,colTrans,wells,maxH,aggH,bumpiness,fillRatio:maxH/ROWS};
+}
+
+function evaluate(b,w){const s=getStats(b);return w.rowsEliminated*(ROWS-s.maxH/2)+w.holes*s.holes+w.wells*s.wells+w.maxHeight*s.maxH+w.bumpiness*s.bumpiness+w.aggregateHeight*s.aggH+w.colTransitions*s.colTrans+w.rowTransitions*s.rowTrans;}
+
+function getStrategyAndWeights(b){
+const s=getStats(b);const fill=s.fillRatio;
+let strat,w;
+if(fill<=0.2){strat=1;w={landingHeight:-3,rowsEliminated:4,colTransitions:-2.5,rowTransitions:-2,holes:-5,wells:-2,maxHeight:-1.5,bumpiness:-1.2,aggregateHeight:-2.5};}
+else if(fill<=0.4){strat=2;w={landingHeight:-4,rowsEliminated:3.5,colTransitions:-3,rowTransitions:-2.5,holes:-6.5,wells:-3,maxHeight:-1.8,bumpiness:-1.5,aggregateHeight:-3};}
+else if(fill<=0.6){strat=3;w={landingHeight:-5,rowsEliminated:5,colTransitions:-3.5,rowTransitions:-3,holes:-8,wells:-4,maxHeight:-3,bumpiness:-2.5,aggregateHeight:-4};}
+else if(fill<=0.8){strat=4;w={landingHeight:-6,rowsEliminated:8,colTransitions:-4,rowTransitions:-3.5,holes:-10,wells:-6,maxHeight:-5,bumpiness:-3.5,aggregateHeight:-5};}
+else{strat=5;w={landingHeight:-8,rowsEliminated:12,colTransitions:-5,rowTransitions:-4,holes:-15,wells:-10,maxHeight:-8,bumpiness:-5,aggregateHeight:-7};}
+currentStrategy=strat;return{strategy:strat,weights:w};
+}
+
+function simulatePlacement(b,type,rot,x){
+const shape=ALL_ROTATIONS[type][rot];
+let dropRow=-10;
+for(let r=0;r<ROWS;r++){if(!collidesOnBoard(b,shape,r,x))dropRow=r;else break;}
+if(dropRow<0)return null;
+const nb=cloneBoard(b);
+for(let r=0;r<shape.length;r++)for(let c=0;c<shape[r].length;c++)if(shape[r][c]){const nr=dropRow+r,nc=x+c;if(nr>=0&&nr<ROWS&&nc>=0&&nc<COLS)nb[nr][nc]=COLORS[type];}
+let cleared=0;
+for(let r=ROWS-1;r>=0;r--){if(nb[r].every(cell=>cell!==null)){nb.splice(r,1);nb.unshift(Array(COLS).fill(null));cleared++;r++;}}
+return{board:nb,cleared,landingHeight:ROWS-dropRow-shape.length+1};
+}
+
+// ==================== 10-STEP FORESIGHT ENGINE ====================
+function planTenSteps(b,pieceQueue){
+// Always plan exactly 10 steps ahead
+const depth=10;
+const numPieces=Math.min(depth,pieceQueue.length);
+if(numPieces===0)return[];
+
+// Use iterative beam search for 10 steps
+// Beam width adapts: wider at top, narrower at depth
+const beamWidths=[12,10,8,8,6,6,5,5,4,4];
+
+// Start with current board
+let candidates=[{board:b,score:0,path:[]}];
+
+for(let step=0;step<numPieces;step++){
+const piece=pieceQueue[step];
+const bw=beamWidths[step]||4;
+const{weights}=getStrategyAndWeights(b);
+let nextCandidates=[];
+
+for(const cand of candidates){
+for(let rot=0;rot<4;rot++){
+for(let x=-2;x<COLS+2;x++){
+const res=simulatePlacement(cand.board,piece.type,rot,x);
+if(!res)continue;
+const sc=evaluate(res.board,weights)+res.cleared*15;
+// Add depth discount - later steps matter less
+const depthFactor=1-(step*0.05);
+const totalScore=cand.score+sc*depthFactor;
+nextCandidates.push({board:res.board,score:totalScore,path:[...cand.path,{type:piece.type,rot,x,cleared:res.cleared,score:sc}]});
+}
+}
+}
+
+// Sort and keep top candidates
+nextCandidates.sort((a,b)=>b.score-a.score);
+candidates=nextCandidates.slice(0,bw);
+}
+
+// Return best path
+if(candidates.length>0){
+return candidates[0].path;
+}
+return[];
+}
+
+function runAI(){
+if(!currentPiece||gameOver)return;
+const aiEl=document.getElementById('aiStatus');
+aiEl.classList.add('active');
+const{strategy,weights}=getStrategyAndWeights(board);
+aiWeights=weights;
+const names=['','СПОКОЙНАЯ','ДУМАЮЩАЯ','СПАСАЮЩАЯ','АГРЕССИВНОЕ СПАСЕНИЕ','НЕ ДОПУСТИМАЯ ОПАСНОСТЬ'];
+const descs=['','Поле чистое','Анализ наперёд','Осторожные решения','Агрессивные действия','КРИТИЧЕСКАЯ ОПАСНОСТЬ'];
+const sd=document.getElementById('strategyDisplay');
+sd.className=`strategy-display strat-${strategy}`;
+sd.innerHTML=`<div class="strategy-name">${names[strategy]}</div><div class="strategy-desc">${descs[strategy]}</div>`;
+if(strategy>=4){aiEl.classList.add('panic');aiEl.textContent='AI ⚠ PANIC';}
+else{aiEl.classList.remove('panic');aiEl.textContent='AI PLANNING 10 STEPS...';}
+
+// Generate 10-step plan
+const planQueue=[currentPiece,...queue.slice(0,9)];
+aiPlan=planTenSteps(board,planQueue);
+updatePlanDisplay();
+
+// Execute first move from plan
+if(aiPlan.length>0){
+const move=aiPlan.shift();
+aiActionQueue=[];
+let curRot=currentPiece.rot;
+while(curRot!==move.rot){aiActionQueue.push('rotate');curRot=(curRot+1)%4;}
+let curX=currentPiece.col;
+while(curX>move.x){aiActionQueue.push('left');curX--;}
+while(curX<move.x){aiActionQueue.push('right');curX++;}
+aiActionQueue.push('drop');
+}
+aiEl.classList.remove('active');
+updateAIUI();
+}
+
+function processAIActions(){
+if(aiActionQueue.length===0)return;
+const speed=SPEED_MODES[aiSpeedMode];
+aiActionTimer++;if(aiActionTimer<speed.interval)return;aiActionTimer=0;
+const act=aiActionQueue.shift();
+if(act==='rotate'){const newRot=(currentPiece.rot+1)%4;const shape=ALL_ROTATIONS[currentPiece.type][newRot];const kicks=[0,-1,1,-2,2,-3,3];for(const k of kicks){if(!collidesOnBoard(board,shape,currentPiece.row,currentPiece.col+k)){currentPiece.rot=newRot;currentPiece.col+=k;break;}}}
+else if(act==='left'){if(!collidesOnBoard(board,ALL_ROTATIONS[currentPiece.type][currentPiece.rot],currentPiece.row,currentPiece.col-1))currentPiece.col--;}
+else if(act==='right'){if(!collidesOnBoard(board,ALL_ROTATIONS[currentPiece.type][currentPiece.rot],currentPiece.row,currentPiece.col+1))currentPiece.col++;}
+else if(act==='drop'){let d=0;while(!collidesOnBoard(board,ALL_ROTATIONS[currentPiece.type][currentPiece.rot],currentPiece.row+1,currentPiece.col)){currentPiece.row++;d++;}score+=d*2;lockPiece();updateUI();}
+}
+
+function initPopulation(){aiPopulation=[];for(let i=0;i<25;i++){aiPopulation.push({weights:{landingHeight:(Math.random()-0.5)*10,rowsEliminated:Math.random()*8,colTransitions:(Math.random()-0.5)*8,rowTransitions:(Math.random()-0.5)*8,holes:(Math.random()-0.5)*15,wells:(Math.random()-0.5)*10,maxHeight:(Math.random()-0.5)*10,bumpiness:(Math.random()-0.5)*10,aggregateHeight:(Math.random()-0.5)*10},fitness:0});}}
+function evolvePopulation(){aiPopulation.sort((a,b)=>b.fitness-a.fitness);const newPop=[];for(let i=0;i<3;i++)newPop.push({weights:{...aiPopulation[i].weights},fitness:0});while(newPop.length<25){const p1=aiPopulation[Math.floor(Math.random()*8)],p2=aiPopulation[Math.floor(Math.random()*8)];const child={weights:{},fitness:0};for(const k in p1.weights){child.weights[k]=Math.random()<0.5?p1.weights[k]:p2.weights[k];if(Math.random()<0.25)child.weights[k]+=(Math.random()-0.5)*1.5;}newPop.push(child);}aiPopulation=newPop;aiCurrentGen++;aiGeneration=aiCurrentGen+1;aiWeights={...aiPopulation[0].weights};aiBestFitness=aiPopulation[0].fitness;updateAIUI();}
+function recordAIFitness(){if(aiCurrentGen<aiPopulation.length){aiPopulation[aiCurrentGen].fitness=score;if(score>aiBestScore)aiBestScore=score;aiGamesPlayed++;if(aiCurrentGen>=aiPopulation.length-1)evolvePopulation();else aiWeights={...aiPopulation[aiCurrentGen+1].weights};}updateAIUI();}
+
+// ==================== ENEMY LOGIC ====================
+function updateEnemy(dt){
+if(gameOver||!gameRunning)return;
+enemy.energy=Math.min(enemy.maxEnergy,enemy.energy+dt*0.003*enemy.phase);
+if(enemy.energy>=enemy.maxEnergy*0.8)enemy.phase=5;
+else if(enemy.energy>=enemy.maxEnergy*0.6)enemy.phase=4;
+else if(enemy.energy>=enemy.maxEnergy*0.4)enemy.phase=3;
+else if(enemy.energy>=enemy.maxEnergy*0.2)enemy.phase=2;
+else enemy.phase=1;
+if(enemy.phase>=3)enemy.abilities.rowShuffle.enabled=true;
+if(enemy.phase>=4)enemy.abilities.columnLock.enabled=true;
+if(enemy.phase>=5)enemy.abilities.corruption.enabled=true;
+for(const key in enemy.abilities){const ab=enemy.abilities[key];if(ab.cooldown>0)ab.cooldown=Math.max(0,ab.cooldown-dt);}
+const now=Date.now();
+if(now-enemy.lastAttack>enemy.attackInterval/enemy.phase){tryEnemyAttack();}
+for(let i=glitchBlocks.length-1;i>=0;i--){glitchBlocks[i].timer-=dt;if(glitchBlocks[i].timer<=0){const gb=glitchBlocks[i];board[gb.r][gb.c]='#ff003c';glitchBlocks.splice(i,1);}}
+updateEnemyUI();
+}
+
+function tryEnemyAttack(){
+const now=Date.now();
+const abilities=Object.entries(enemy.abilities).filter(([k,v])=>v.enabled&&v.cooldown<=0);
+if(abilities.length===0)return;
+if(enemy.energy<20)return;
+const[key,ability]=abilities[Math.floor(Math.random()*abilities.length)];
+let success=false;
+switch(key){
+case'trashRows':success=attackTrashRows();break;
+case'glitchBlocks':success=attackGlitchBlocks();break;
+case'rowShuffle':success=attackRowShuffle();break;
+case'columnLock':success=attackColumnLock();break;
+case'corruption':success=attackCorruption();break;
+}
+if(success){enemy.energy-=15+enemy.phase*3;enemy.lastAttack=now;ability.cooldown=ability.maxCooldown/enemy.phase;enemy.attacksThisGame++;enemyAttackFlash=1;showEnemyWarning(ability.name);}
+}
+
+function attackTrashRows(){const count=enemy.phase>=4?2:1;for(let i=0;i<count;i++){board.shift();const trashRow=Array(COLS).fill('#ff003c');const gapCount=enemy.phase>=3?2:1;const gaps=[];while(gaps.length<gapCount){const g=Math.floor(Math.random()*COLS);if(!gaps.includes(g))gaps.push(g);}for(const g of gaps)trashRow[g]=null;board.push(trashRow);}enemy.totalDamageDealt+=count;return true;}
+function attackGlitchBlocks(){const count=Math.min(2+enemy.phase,8);let placed=0;for(let i=0;i<count*3&&placed<count;i++){const r=Math.floor(Math.random()*(ROWS-3));const c=Math.floor(Math.random()*COLS);if(!board[r][c]&&!glitchBlocks.some(g=>g.r===r&&g.c===c)){glitchBlocks.push({r,c,timer:15000+Math.random()*10000});placed++;}}enemy.totalDamageDealt+=placed;return placed>0;}
+function attackRowShuffle(){const count=Math.min(1+Math.floor(enemy.phase/2),4);for(let i=0;i<count;i++){const r1=Math.floor(Math.random()*ROWS);const r2=Math.floor(Math.random()*ROWS);if(r1!==r2){const temp=board[r1];board[r1]=board[r2];board[r2]=temp;}}enemy.totalDamageDealt+=count;return true;}
+function attackColumnLock(){const col=Math.floor(Math.random()*COLS);for(let r=0;r<ROWS;r++){if(!board[r][col]&&!glitchBlocks.some(g=>g.r===r&&g.c===col)){glitchBlocks.push({r,c:col,timer:20000});enemy.totalDamageDealt++;return true;}}return false;}
+function attackCorruption(){let converted=0;for(let i=0;i<COLS*ROWS/5&&converted<enemy.phase+1;i++){const r=Math.floor(Math.random()*ROWS);const c=Math.floor(Math.random()*COLS);if(board[r][c]&&!glitchBlocks.some(g=>g.r===r&&g.c===c)){glitchBlocks.push({r,c,timer:12000});converted++;}}enemy.totalDamageDealt+=converted;return converted>0;}
+
+function showEnemyWarning(text){const el=document.getElementById('enemyWarning');el.textContent=`⚠ ${text.toUpperCase()} ⚠`;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
+function showCombo(text){const el=document.getElementById('comboDisplay');el.textContent=text;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');}
+function damageEnemy(amount){enemy.hp=Math.max(0,enemy.hp-amount);enemy.energy=Math.max(0,enemy.energy-amount*0.5);if(enemy.hp<=0){score+=500*level;enemy.hp=enemy.maxHp;enemy.phase=1;enemy.energy=0;showCombo('CORRUPTOR DEFEATED! +'+500*level);}}
+
+function updateEnemyUI(){
+const hpPct=(enemy.hp/enemy.maxHp)*100;const energyPct=(enemy.energy/enemy.maxEnergy)*100;
+document.getElementById('enemyHpFill').style.width=hpPct+'%';
+document.getElementById('enemyEnergyFill').style.width=energyPct+'%';
+const statusTexts=['','Накопление энергии...','Энергия растёт...','Враг активен!','ОПАСНОСТЬ! NEURAL_ARCHITECT_PREMIUM++!','МАКСИМАЛЬНАЯ УГРОЗА!'];
+document.getElementById('enemyStatus').textContent=statusTexts[enemy.phase];
+document.getElementById('enemyStatus').style.color=enemy.phase>=4?'var(--neon-orange)':'rgba(255,255,255,0.5)';
+const abDiv=document.getElementById('enemyAbilities');let abHtml='';
+for(const[key,ab]of Object.entries(enemy.abilities)){if(!ab.enabled)continue;const ready=ab.cooldown<=0;const cdText=ready?'ГОТОВО':Math.ceil(ab.cooldown/1000)+'s';abHtml+=`<div class="enemy-ability" style="${ready?'border-color:rgba(255,0,60,0.5)':'opacity:0.4'}"><span class="enemy-ability-icon">${ab.icon}</span><span class="enemy-ability-text">${ab.name}</span><span class="enemy-ability-cooldown">${cdText}</span></div>`;}
+abDiv.innerHTML=abHtml;
+}
+
+function updateUI(){document.getElementById('scoreValue').textContent=score.toLocaleString();document.getElementById('levelValue').textContent=level;document.getElementById('linesValue').textContent=lines;document.getElementById('bestScoreValue').textContent=aiBestScore.toLocaleString();document.getElementById('gamesPlayedValue').textContent=aiGamesPlayed;}
+function updateAIUI(){
+document.getElementById('genValue').textContent=aiGeneration;document.getElementById('fitnessValue').textContent=Math.round(aiBestFitness);
+const wd=document.getElementById('aiWeights');
+const labels={landingHeight:'LandH',rowsEliminated:'Lines',colTransitions:'ColT',rowTransitions:'RowT',holes:'Holes',wells:'Wells',maxHeight:'MaxH',bumpiness:'Bump',aggregateHeight:'AggH'};
+const colors={landingHeight:'#ff003c',rowsEliminated:'#39ff14',colTransitions:'#0066ff',rowTransitions:'#b026ff',holes:'#ff6600',wells:'#ffe600',maxHeight:'#ff00e5',bumpiness:'#00f0ff',aggregateHeight:'#39ff14'};
+let h='';for(const[k,l]of Object.entries(labels)){const v=aiWeights[k];const pct=Math.min(100,Math.max(0,(v+10)*5));h+=`<div class="weight-row"><div class="weight-name">${l}</div><div class="weight-bar"><div class="weight-fill" style="width:${pct}%;background:${colors[k]}"></div></div><div class="weight-val">${v.toFixed(2)}</div></div>`;}
+wd.innerHTML=h;
+const s=getStats(board);
+document.getElementById('mHeight').textContent=s.aggH;document.getElementById('mHoles').textContent=s.holes;document.getElementById('mBump').textContent=s.bumpiness;document.getElementById('mWells').textContent=Math.round(s.wells);document.getElementById('mTrans').textContent=s.rowTrans;document.getElementById('mMaxH').textContent=s.maxH;
+}
+function updatePreviewList(){
+const list=document.getElementById('previewList');let h='';
+for(let i=0;i<10;i++){const p=queue[i]||{type:PIECE_TYPES[Math.floor(Math.random()*7)],rot:0};const shape=ALL_ROTATIONS[p.type][0];const sz=shape.length;h+=`<div class="preview-item"><div class="preview-num">${i+1}</div><div class="preview-grid" style="grid-template-columns:repeat(${sz},1fr)">`;for(let r=0;r<sz;r++)for(let c=0;c<sz;c++){const has=shape[r][c];h+=`<div class="preview-cell" style="background:${has?COLORS[p.type]:'transparent'};${has?'box-shadow:0 0 3px '+COLORS[p.type]:''}"></div>`;}h+=`</div><div style="font-size:clamp(5px,0.9vw,7px);color:${COLORS[p.type]};font-family:'Orbitron'">${p.type}</div></div>`;}
+list.innerHTML=h;
+}
+function updatePlanDisplay(){
+const pd=document.getElementById('planDisplay');let h='';
+for(let i=0;i<aiPlan.length;i++){const p=aiPlan[i];const isCurrent=i===0;h+=`<div class="plan-item${isCurrent?' current':''}"><span class="plan-num">${i+1}</span><div class="plan-type" style="background:${COLORS[p.type]}"></div><span style="color:rgba(255,255,255,0.5);font-size:clamp(4px,0.8vw,6px)">R${p.rot}X${p.x}</span>${p.cleared>0?`<span style="color:var(--neon-green);font-size:clamp(4px,0.8vw,6px)">+${p.cleared}L</span>`:''}</div>`;}
+if(aiPlan.length===0)h='<div style="color:rgba(255,255,255,0.3);font-size:clamp(5px,0.9vw,7px);padding:1px">Нет плана</div>';
+pd.innerHTML=h;
+}
+function updateModeBadge(){const b=document.getElementById('modeBadge');if(aiMode){b.className='mode-badge mode-ai';b.textContent='AI MODE';document.getElementById('btnMode').textContent='🤖 AI MODE';document.getElementById('statusValue').textContent='AI видит на 10 шагов вперёд';document.getElementById('touchControls').style.display='none';}else{b.className='mode-badge mode-player';b.textContent='PLAYER';document.getElementById('btnMode').textContent='👤 PLAYER';document.getElementById('statusValue').textContent='Ваш ход!';if(window.innerWidth<=600)document.getElementById('touchControls').style.display='flex';}}
+function updateAISpeedUI(){const s=SPEED_MODES[aiSpeedMode];document.getElementById('speedFill').style.width=((aiSpeedMode+1)/SPEED_MODES.length*100)+'%';document.getElementById('speedText').textContent=s.name;}
+
+function startGame(){
+createBoard();score=0;level=1;lines=0;gameOver=false;gamePaused=false;dropInterval=1000;
+queue=[];for(let i=0;i<10;i++)queue.push({type:PIECE_TYPES[Math.floor(Math.random()*7)],rot:0,col:3,row:0});
+currentPiece=queue.shift();queue.push({type:PIECE_TYPES[Math.floor(Math.random()*7)],rot:0,col:3,row:0});
+if(collidesOnBoard(board,ALL_ROTATIONS[currentPiece.type][currentPiece.rot],currentPiece.row,currentPiece.col))triggerGameOver();
+gameRunning=true;lastDrop=performance.now();aiActionQueue=[];aiActionTimer=0;aiPlan=[];comboCount=0;comboTimer=0;enemyAttackFlash=0;
+enemy={hp:100,maxHp:100,energy:0,maxEnergy:100,phase:1,attackCooldown:0,lastAttack:0,attackInterval:10000,
+abilities:{trashRows:{name:'Мусорные ряды',icon:'📦',cooldown:0,maxCooldown:12000,enabled:true},glitchBlocks:{name:'Глитч-блоки',icon:'👾',cooldown:0,maxCooldown:15000,enabled:true},rowShuffle:{name:'Перемешивание',icon:'🔀',cooldown:0,maxCooldown:20000,enabled:false},columnLock:{name:'Блокировка',icon:'🔒',cooldown:0,maxCooldown:25000,enabled:false},corruption:{name:'Коррупция',icon:'☠️',cooldown:0,maxCooldown:30000,enabled:false}},
+attacksThisGame:0,totalDamageDealt:0};
+updateUI();updateModeBadge();updateAISpeedUI();updatePreviewList();updateEnemyUI();
+document.getElementById('gameOverOverlay').classList.remove('visible');
+if(!animationId)animationId=requestAnimationFrame(gameLoop);
+}
+function triggerGameOver(){gameOver=true;document.getElementById('gameOverOverlay').classList.add('visible');if(aiMode)recordAIFitness();let c=3;document.getElementById('restartCountdown').textContent=c;if(restartTimer)clearInterval(restartTimer);restartTimer=setInterval(()=>{c--;document.getElementById('restartCountdown').textContent=c;if(c<=0){clearInterval(restartTimer);restartTimer=null;startGame();}},1000);}
+function toggleMode(){aiMode=!aiMode;updateModeBadge();resetGame();}
+function cycleAISpeed(){aiSpeedMode=(aiSpeedMode+1)%SPEED_MODES.length;updateAISpeedUI();}
+function togglePause(){gamePaused=!gamePaused;}
+function resetGame(){if(restartTimer){clearInterval(restartTimer);restartTimer=null;}if(!aiMode){aiCurrentGen=0;aiGeneration=1;initPopulation();aiWeights={...aiPopulation[0].weights};}startGame();}
+
+document.addEventListener('keydown',e=>{if(aiMode||gamePaused||gameOver)return;switch(e.key){case'ArrowLeft':case'a':e.preventDefault();moveLeft();break;case'ArrowRight':case'd':e.preventDefault();moveRight();break;case'ArrowDown':case's':e.preventDefault();moveDown();score+=1;updateUI();break;case'ArrowUp':case'w':e.preventDefault();rotate();break;case' ':e.preventDefault();hardDrop();break;case'p':case'Escape':togglePause();break;}drawBoard();});
+function handleTouch(a,e){e.preventDefault();if(aiMode||gamePaused||gameOver)return;switch(a){case'left':moveLeft();break;case'right':moveRight();break;case'rotate':rotate();break;case'down':moveDown();score+=1;updateUI();break;case'drop':hardDrop();break;}drawBoard();}
+function moveLeft(){if(!currentPiece||gameOver)return;if(!collidesOnBoard(board,ALL_ROTATIONS[currentPiece.type][currentPiece.rot],currentPiece.row,currentPiece.col-1))currentPiece.col--;}
+function moveRight(){if(!currentPiece||gameOver)return;if(!collidesOnBoard(board,ALL_ROTATIONS[currentPiece.type][currentPiece.rot],currentPiece.row,currentPiece.col+1))currentPiece.col++;}
+function rotate(){if(!currentPiece||gameOver)return;const nr=(currentPiece.rot+1)%4;const s=ALL_ROTATIONS[currentPiece.type][nr];const kicks=[0,-1,1,-2,2,-3,3];for(const k of kicks){if(!collidesOnBoard(board,s,currentPiece.row,currentPiece.col+k)){currentPiece.rot=nr;currentPiece.col+=k;return;}}}
+function moveDown(){if(!currentPiece||gameOver)return;if(!collidesOnBoard(board,ALL_ROTATIONS[currentPiece.type][currentPiece.rot],currentPiece.row+1,currentPiece.col))currentPiece.row++;else lockPiece();}
+function hardDrop(){if(!currentPiece||gameOver)return;let d=0;while(!collidesOnBoard(board,ALL_ROTATIONS[currentPiece.type][currentPiece.rot],currentPiece.row+1,currentPiece.col)){currentPiece.row++;d++;}score+=d*2;lockPiece();updateUI();}
+
+function lockPiece(){
+const shape=ALL_ROTATIONS[currentPiece.type][currentPiece.rot];
+for(let r=0;r<shape.length;r++)for(let c=0;c<shape[r].length;c++)if(shape[r][c]){const nr=currentPiece.row+r,nc=currentPiece.col+c;if(nr<0){triggerGameOver();return;}board[nr][nc]=COLORS[currentPiece.type];}
+clearLines();
+currentPiece=queue.shift();
+queue.push({type:PIECE_TYPES[Math.floor(Math.random()*7)],rot:0,col:3,row:0});
+if(collidesOnBoard(board,ALL_ROTATIONS[currentPiece.type][currentPiece.rot],currentPiece.row,currentPiece.col)){triggerGameOver();return;}
+updatePreviewList();
+}
+function clearLines(){
+let cleared=0;
+for(let r=ROWS-1;r>=0;r--){
+const hasGlitch=glitchBlocks.some(g=>g.r===r);
+if(!hasGlitch&&board[r].every(cell=>cell!==null)){
+board.splice(r,1);board.unshift(Array(COLS).fill(null));
+glitchBlocks=glitchBlocks.filter(g=>g.r!==r);
+for(const g of glitchBlocks)if(g.r>r)g.r--;
+cleared++;r++;
+}
+}
+if(cleared>0){
+const pts=[0,100,300,500,800];score+=pts[cleared]*level;lines+=cleared;level=Math.floor(lines/10)+1;dropInterval=Math.max(50,1000-(level-1)*80);
+comboCount++;comboTimer=3000;
+if(comboCount>1){const comboBonus=comboCount*50*level;score+=comboBonus;showCombo(`COMBO x${comboCount}! +${comboBonus}`);}
+const dmg=cleared*5*level+(comboCount>1?comboCount*10:0);damageEnemy(dmg);
+updateUI();
+}
+}
+
+let lastTime=0;
+function gameLoop(ts){
+if(!gameRunning||gamePaused||gameOver){animationId=requestAnimationFrame(gameLoop);return;}
+const dt=ts-lastTime;lastTime=ts;
+if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0)comboCount=0;}
+updateEnemy(dt);
+if(aiMode){if(aiActionQueue.length===0)runAI();processAIActions();}
+else{if(ts-lastDrop>dropInterval){moveDown();lastDrop=ts;}}
+drawBoard();
+animationId=requestAnimationFrame(gameLoop);
+}
+
+initPopulation();aiWeights={...aiPopulation[0].weights};updateAIUI();startGame();
+</script>
+</body>
+</html>
+
